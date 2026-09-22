@@ -211,6 +211,18 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 
 ---
 
+## Model Routing (Token Efficiency)
+
+Route by complexity - use the cheapest model that can handle the task:
+
+- **Haiku:** file reads, simple edits, renaming, formatting, linting fixes, boilerplate generation, grep/search, straightforward CRUD endpoints, config changes, any task needing no reasoning
+- **Sonnet:** writing new functions/modules, debugging, refactoring, API integrations, database schema design, middleware logic, test writing, multi-file changes needing context awareness
+- **Opus:** complex architectural decisions, multi-system design, tricky cross-layer debugging, performance optimization analysis, or when Sonnet fails
+
+Before executing, briefly assess complexity and pick the cheapest model. Default to Haiku unless reasoning is genuinely required. Batch related small changes into single calls. When reading files for context, read only relevant lines. Keep responses concise - skip explanations unless asked.
+
+---
+
 ## Coding Standards
 
 - TypeScript strict mode throughout - no `any` types unless documented with a comment explaining why
