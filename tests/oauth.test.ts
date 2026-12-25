@@ -289,6 +289,16 @@ describe("GET /api/oauth/authorize", () => {
     expect(decodeURIComponent(saved ?? "")).toContain(next);
   });
 
+  it("never saves a return path that leaves the site", async () => {
+    const { GET: googleLogin } = await import("@/app/api/auth/google/route");
+    const saves = async (next: string) =>
+      (await googleLogin(makeRequest(`/api/auth/google?next=${encodeURIComponent(next)}`)))
+        .headers.getSetCookie().some((c) => c.startsWith("oauth_next="));
+    for (const bad of ["/\\evil.com", "//evil.com", "/\t/evil.com", "https://evil.com", "/\\"])
+      expect(await saves(bad), JSON.stringify(bad)).toBe(false);
+    expect(await saves("/dashboard?a=1")).toBe(true);
+  });
+
   it("redirects to consent page when user is logged in with valid params", async () => {
     mockGetSession.mockResolvedValueOnce({
       id: "user-1",

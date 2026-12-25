@@ -43,7 +43,12 @@ export async function GET(req: NextRequest) {
     // Only allow relative paths to prevent open redirect attacks
     const reqUrl = new URL(req.url);
     const next = reqUrl.searchParams.get("next") ?? reqUrl.searchParams.get("return_to");
-    if (next && next.startsWith("/") && !next.startsWith("//")) {
+    // Resolved exactly as the callback will: "/\evil.com" starts with "/" but leaves the site
+    if (
+      next?.startsWith("/") &&
+      URL.canParse(next, config.app.url) &&
+      new URL(next, config.app.url).origin === new URL(config.app.url).origin
+    ) {
       response.cookies.set("oauth_next", next, {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
