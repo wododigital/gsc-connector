@@ -6,7 +6,7 @@ export const metadata: Metadata = {
 };
 
 interface LoginPageProps {
-  searchParams: Promise<{ error?: string; return_to?: string }>;
+  searchParams: Promise<{ error?: string; return_to?: string; next?: string }>;
 }
 
 const ERROR_MESSAGES: Record<string, string> = {
@@ -37,7 +37,8 @@ const ERROR_MESSAGES: Record<string, string> = {
 export default async function LoginPage({ searchParams }: LoginPageProps) {
   const params = await searchParams;
   const errorKey = params.error;
-  const returnTo = params.return_to;
+  // The connect and OAuth routes send "next", the consent page sends "return_to"
+  const returnTo = params.return_to ?? params.next;
 
   const errorMessage = errorKey
     ? ERROR_MESSAGES[errorKey] ?? ERROR_MESSAGES.default

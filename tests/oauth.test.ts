@@ -274,6 +274,19 @@ describe("GET /api/oauth/authorize", () => {
 
     const location = res.headers.get("location") ?? "";
     expect(location).toContain("/auth/login");
+
+    // Sign-in only accepts a relative return path, so the whole request must
+    // survive as one or the user lands on the dashboard instead of consent.
+    const next = new URL(location).searchParams.get("next") ?? "";
+    expect(next).toBe(req.nextUrl.pathname + req.nextUrl.search);
+    const { GET: googleLogin } = await import("@/app/api/auth/google/route");
+    const login = await googleLogin(
+      makeRequest(`/api/auth/google?return_to=${encodeURIComponent(next)}`)
+    );
+    const saved = login.headers
+      .getSetCookie()
+      .find((c) => c.startsWith("oauth_next="));
+    expect(decodeURIComponent(saved ?? "")).toContain(next);
   });
 
   it("redirects to consent page when user is logged in with valid params", async () => {

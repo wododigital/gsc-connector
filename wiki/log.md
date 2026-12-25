@@ -1,5 +1,11 @@
 Chronological record of ingests, queries, and maintenance passes.
 
+## 2026-12-25: Signed-out users never finished connecting an app
+
+`/api/oauth/authorize` sent signed-out users to `/auth/login?next=<absolute URL>`, but the login page read only `return_to` and `/api/auth/google` accepts only relative paths. They signed in, landed on the dashboard, and the connecting app never got its code. Now the route sends a relative path and the login page accepts both names (the `gsc/connect` and `platform/connect` routes also send `next`). Regression test in `tests/oauth.test.ts`.
+
+Known, not from this change: `tests/edge-cases.test.ts` "10 active keys" fails (expects 400, gets 201).
+
 ## 2026-07-08 — Ads goes live: real Properties tab, API version fix, nav-lag fixes (commits 3152879 → bc8dcbe)
 
 Ads developer token approved by Google and added to vault + Railway. Debugging the "connected but still shows Coming Soon" report surfaced a chain of issues:

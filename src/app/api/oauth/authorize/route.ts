@@ -72,7 +72,10 @@ export async function GET(req: NextRequest) {
     const session = await getSession();
     if (!session) {
       const loginUrl = new URL(`${config.app.url}/auth/login`);
-      loginUrl.searchParams.set("next", req.url);
+      // Relative path only: sign-in ignores absolute URLs, and behind the proxy
+      // req.url carries the internal localhost address.
+      const { pathname, search } = new URL(req.url);
+      loginUrl.searchParams.set("next", `${pathname}${search}`);
       return NextResponse.redirect(loginUrl);
     }
 
